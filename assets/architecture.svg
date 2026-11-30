@@ -80,6 +80,13 @@
   <path d="M729,250 Q740,241 751,250 Q740,259 729,250 Z" fill="#ffffff" stroke="#8593a6" stroke-width="1.4"/>
   <circle cx="740" cy="250" r="3.2" fill="#8593a6"/>
 
-  <!-- caption -->
-  <text x="530" y="444" text-anchor="middle" font-size="12.5" fill="#5c6b80">Every tools/call is inspected, then allowed, denied, or held for approval, and signed into a log that opens with the rules in force.</text>
+  <!-- caption. It names what is signed instead of saying every call is: an
+       allowed call that is never answered, or an append that fails, leaves no
+       entry (SECURITY.md), so one line ending "and signed into a log" claimed
+       more than the log records (Constitution Art. 2.4). The qualifier does not
+       fit on that line, hence two. -->
+  <text x="530" y="433" text-anchor="middle" font-size="12.5" fill="#5c6b80">
+    <tspan x="530">Every tools/call is inspected, then allowed, denied, or held for approval.</tspan>
+    <tspan x="530" dy="18">Completed calls and blocked attempts are signed into a log that opens with the rules in force.</tspan>
+  </text>
 </svg>
