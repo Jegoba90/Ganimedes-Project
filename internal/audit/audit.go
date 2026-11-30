@@ -1,12 +1,21 @@
 // Package audit is Ganimedes' tamper-evident record of what an agent did.
 //
-// Every tool call the proxy observes is appended to an append-only JSONL file
-// as one Entry. Each Entry carries the SHA-256 hash of the previous Entry
-// (prev_hash) and its own hash covers that link, so the file forms a chain:
-// editing, reordering, or deleting any past Entry breaks every hash after it,
-// which Verify (see verify.go) detects. On top of the chain, every Entry is
-// Ed25519-signed, so a verifier can also prove the entries were produced by the
-// holder of a specific key, not just that history was not edited.
+// The proxy appends one Entry per completed tool call and per blocked attempt
+// to an append-only JSONL file. That is narrower than every call it sees, on
+// purpose and in two places: an allowed call is written when its response
+// arrives, so one the server never answers has no Entry, and an append that
+// fails is reported on stderr while traffic keeps flowing, because losing a
+// record was judged a lesser harm than taking the agent down (SECURITY.md).
+//
+// Each Entry carries the SHA-256 hash of the previous Entry (prev_hash) and its
+// own hash covers that link, so the file forms a chain: editing or reordering
+// any Entry, or deleting one that has a successor, breaks the chain, which
+// Verify (see verify.go) detects. Deleting the newest entries does not: what
+// remains is a shorter chain that is still consistent, so the file alone cannot
+// show that its tail was cut, and detecting that needs an anchor kept outside
+// it. On top of the chain, every Entry is Ed25519-signed, so a verifier can
+// also prove the entries were produced by the holder of a specific key, not
+// just that history was not edited.
 //
 // The digest and signature are taken over the RFC 8785 (JSON Canonicalization
 // Scheme) form of the entry's payload (see canonical.go), so the exact bytes

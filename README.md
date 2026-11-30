@@ -225,6 +225,15 @@ to stop that last one was itself found to outlive a client killing the gateway,
 and was replaced before release. The version number marks the promise that
 starts with it, described under [Stability](#stability-1x).
 
+`1.0.1` and `1.0.2` came from looking at the project the way a visitor finds it.
+The repository page had no badges and an empty Packages section, because
+executables attached to a release never appear there, so `1.0.1` added badges
+and an optional container image built from the same Linux binaries. Opening the
+command on pkg.go.dev showed an explanation of Go's entrypoint and internal
+wiring with nothing on installing or running it, so `1.0.2` gave that page a
+usage guide. Neither changes a command, an exit code, the config, the log format
+or a forwarded byte.
+
 ## Quick start
 
 ### Install
@@ -552,9 +561,14 @@ library security fixes. No third-party runtime module is required.
 A lightweight **MCP gateway** you drop between an AI agent and its MCP tools.
 It does three things, and nothing more:
 
-1. **Tamper-evident audit.** Every tool call (arguments and result) is recorded
-   in a hash-chained log, so you can answer "what did my agent actually do?" and
-   prove the log was not altered after the fact.
+1. **Tamper-evident audit.** Completed tool calls (arguments and result) and
+   blocked attempts are recorded in a signed, hash-chained log, so you can answer
+   "what did my agent actually do?" and detect an entry that was edited or
+   reordered afterwards, or deleted from anywhere but the end. It does not show
+   that the log is complete: an unanswered call, a failed append, or entries cut
+   from the end leave nothing in the file to find.
+   [SECURITY.md](SECURITY.md#out-of-scope-because-it-is-already-known-and-written-down)
+   explains each.
 2. **Deny-list policy.** Simple JSON rules. Block `payment.execute` and
    `database.delete`, allow the rest. Deterministic, readable, no surprises.
 3. **Human-in-the-loop.** Flagged tools pause and require explicit approval
