@@ -23,7 +23,18 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # The work fits easily in 15 minutes: each leg builds, vets and tests in
+    # about a minute. Waiting for a hosted macOS runner when GitHub is short of
+    # them does not. On 2026-11-30 two pushes to main went red that way: the
+    # macOS leg was cancelled 15m02s after it was created, with "not acquired by
+    # Runner of type hosted even after multiple attempts", while every other leg
+    # passed. In practice the limit also bounds the queue, so macOS alone gets a
+    # longer one. A hung test is still cut short: go test aborts a test binary
+    # after its own 10-minute default, which no step here overrides, so the
+    # extra time buys waiting, not hanging. Raising every leg would give up the
+    # fast failure on Linux and Windows for nothing, and continue-on-error would
+    # let a real macOS failure through when every check here is meant to block.
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 45 || 15 }}
     env:
       # Build and test the way the product ships: a fully static, cgo-free
       # binary (Constitution Art. 5.1, "single static binary, no runtime").
